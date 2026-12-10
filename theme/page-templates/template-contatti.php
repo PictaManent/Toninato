@@ -73,6 +73,50 @@ $cellulari = toninato_phones( 'cellulare' );
 			</div>
 		</section>
 
+		<?php
+		$form_id  = toninato_contact_form_id( get_the_ID() );
+		$address  = $info['address'] . ', ' . $info['cap'] . ' ' . $info['city'] . ' ' . $info['province'];
+		$map_src  = 'https://www.google.com/maps?q=' . rawurlencode( $address ) . '&output=embed';
+		?>
+		<section class="section contact-more">
+			<div class="container contact-more__grid<?php echo $form_id ? '' : ' contact-more__grid--single'; ?>">
+
+				<?php if ( $form_id ) : ?>
+					<div class="contact-form" id="modulo">
+						<p class="overline"><?php echo esc_html( toninato_field( 'form_overline', $c['form_overline'] ) ); ?></p>
+						<h2 class="contact-form__title"><?php echo esc_html( toninato_field( 'form_title', $c['form_title'] ) ); ?></h2>
+						<?php $form_text = toninato_field( 'form_text', $c['form_text'] ); ?>
+						<?php if ( $form_text ) : ?>
+							<p class="contact-form__text"><?php echo esc_html( $form_text ); ?></p>
+						<?php endif; ?>
+						<?php echo do_shortcode( '[contact-form-7 id="' . (int) $form_id . '" html_class="cf"]' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					</div>
+				<?php endif; ?>
+
+				<div class="contact-map">
+					<h2 class="contact-map__title"><?php echo esc_html( toninato_field( 'map_title', $c['map_title'] ) ); ?></h2>
+					<div class="contact-map__frame" data-map-src="<?php echo esc_url( $map_src ); ?>" data-map-title="<?php echo esc_attr( 'Mappa: ' . $address ); ?>">
+						<div class="contact-map__placeholder">
+							<span class="contact-map__pin"><?php echo toninato_icon( 'pin' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<p class="contact-map__address">
+								<?php echo esc_html( $info['address'] ); ?><br>
+								<?php echo esc_html( $info['cap'] . ' ' . $info['city'] . ' (' . $info['province'] . ')' ); ?>
+							</p>
+							<button type="button" class="btn btn--primary contact-map__button"><?php echo esc_html( toninato_field( 'map_button', $c['map_button'] ) ); ?></button>
+							<?php $map_note = toninato_field( 'map_note', $c['map_note'] ); ?>
+							<?php if ( $map_note ) : ?>
+								<p class="contact-map__note"><?php echo esc_html( $map_note ); ?></p>
+							<?php endif; ?>
+						</div>
+					</div>
+					<a class="link-more" href="<?php echo esc_url( $info['maps'] ); ?>" target="_blank" rel="noopener">
+						<?php echo esc_html( toninato_field( 'address_action', $c['address_action'] ) ); ?> <?php echo toninato_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					</a>
+				</div>
+
+			</div>
+		</section>
+
 	<?php endwhile; ?>
 </main>
 

@@ -34,9 +34,29 @@
 		} );
 	}
 
+	/* Mappa caricata solo al clic (niente contatti con Google prima) ----- */
+	document.querySelectorAll( '.contact-map__frame[data-map-src]' ).forEach( function ( frame ) {
+		var button = frame.querySelector( '.contact-map__button' );
+		if ( ! button ) {
+			return;
+		}
+		button.addEventListener( 'click', function () {
+			var iframe = document.createElement( 'iframe' );
+			iframe.src = frame.getAttribute( 'data-map-src' );
+			iframe.title = frame.getAttribute( 'data-map-title' ) || 'Mappa';
+			iframe.loading = 'lazy';
+			iframe.referrerPolicy = 'no-referrer-when-downgrade';
+			iframe.setAttribute( 'allowfullscreen', '' );
+			frame.innerHTML = '';
+			frame.appendChild( iframe );
+			frame.classList.add( 'is-loaded' );
+			iframe.focus();
+		} );
+	} );
+
 	/* Comparsa degli elementi allo scorrimento -------------------------- */
 	var targets = document.querySelectorAll(
-		'.section-head, .service-card, .value, .area, .gallery__item, .cta__card'
+		'.section-head, .service-card, .value, .area, .cta__card'
 	);
 
 	if ( ! ( 'IntersectionObserver' in window ) ) {

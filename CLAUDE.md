@@ -67,6 +67,7 @@ theme/
 ├── inc/data.php           DATI DELL'AZIENDA predefiniti, toninato_info()/toninato_phones(), servizi e menu di riserva
 ├── inc/template-tags.php  funzioni di supporto: URL pagine, immagini del tema, icone SVG, logo
 ├── inc/fields.php         campi SCF: percorsi Local JSON, funzioni di lettura, valori predefiniti
+├── inc/forms.php          modulo contatti (Contact Form 7): definizione e tag [_studio_email]
 ├── header.php / footer.php
 ├── page.php / index.php   template predefiniti
 ├── page-templates/        template scelti dalla pagina (Attributi pagina → Template)
@@ -190,7 +191,7 @@ Errori già fatti, da non ripetere:
 | Contenuti della Home (`group_tn_home`) | template Home | testata, titoli delle sezioni, punti di forza, riquadri Diritto civile/penale, recensioni | `toninato_home_defaults()` |
 | Dati dell'attività (`group_tn_studio`) | pagina opzioni `dati-attivita` (menu "Dati dell'attività", nome generico per riusarla su altri siti) | nome, qualifica, indirizzo, telefoni, email, testi di CTA, riquadro laterale, pagine servizio | `toninato_info_defaults()` |
 | Intestazione della pagina (`group_tn_page`) | tutte le pagine tranne la Home (colonna laterale) | sopratitolo | `toninato_page_overline_default()` (per template) |
-| Contenuti della pagina Contatti (`group_tn_contatti`) | template Contatti | etichette delle schede | `toninato_contatti_defaults()` |
+| Contenuti della pagina Contatti (`group_tn_contatti`) | template Contatti | schede recapiti, testi del modulo contatti (e scelta del modulo CF7), mappa | `toninato_contatti_defaults()` |
 
 Titolo, testo, **riassunto** e **immagine in evidenza** delle pagine restano i campi nativi di WordPress
 (li usano anche schede dei servizi e SEO): non duplicarli in SCF. Sulle pagine opzioni i valori si
@@ -207,6 +208,7 @@ scrive il JSON in `acf-json/`. Per la pagina opzioni serve `acf_add_options_page
 | Plugin | Perché | Note |
 |--------|--------|------|
 | Secure Custom Fields | campi modificabili dal pannello | gruppi in `theme/acf-json/` |
+| Contact Form 7 | modulo contatti nella pagina Contatti | il modulo `modulo-contatti` lo crea il seed da `toninato_contact_form_definition()` (`inc/forms.php`); destinatario `[_studio_email]` = email di "Dati dell'attività"; senza plugin la sezione del modulo sparisce. Niente copia al mittente finché non c'è un captcha (Turnstile/reCAPTCHA): senza, il modulo potrebbe mandare email a indirizzi altrui |
 | Widgets for Google Reviews (Trustindex) | recensioni Google in home | la scheda Google si collega a mano dal pannello; senza collegamento la sezione non compare ai visitatori (`template-parts/reviews.php` controlla che lo shortcode produca qualcosa) |
 
 Il tema non dipende dai plugin per funzionare: senza, mostra i contenuti predefiniti.
@@ -310,6 +312,9 @@ wp_set_current_user( get_user_by( 'login', 'rmweb' )->ID );
 - **Import SQL**: mettere in testa `SET SESSION sql_mode='NO_ENGINE_SUBSTITUTION';` (le date
   `0000-00-00` di WordPress altrimenti danno errore su MySQL 8).
 - Le richieste dirette ai file `.ico` non passano da WordPress: la favicon si dichiara con i `<link>`.
+- **Mappa di Google**: incorporata solo al clic del visitatore (`.contact-map__frame[data-map-src]` in
+  `main.js`), con l'URL `https://www.google.com/maps?q=<indirizzo>&output=embed` (niente chiave API): prima
+  del clic il browser non contatta Google, quindi non servono cookie di terze parti senza consenso.
 - Se lo stage non rispecchia il locale pur avendo gli stessi file, cercare file presenti solo sul server
   (`deploy.py --dry-run` li segnala).
 

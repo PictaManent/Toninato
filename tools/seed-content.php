@@ -414,16 +414,49 @@ if ( function_exists( 'update_field' ) && function_exists( 'toninato_info_defaul
 	}
 	WP_CLI::log( $filled ? "+ sopratitolo compilato in $filled pagine" : '= sopratitoli già compilati' );
 
-	// Pagina Contatti.
+	// Pagina Contatti: ogni campo si compila se manca (così anche i campi aggiunti dopo).
 	$contatti = $ids['contatti'];
-	if ( $update || '' === (string) get_post_meta( $contatti, 'address_label', true ) ) {
-		foreach ( toninato_contatti_defaults() as $name => $value ) {
+	$filled   = 0;
+	foreach ( toninato_contatti_defaults() as $name => $value ) {
+		if ( $update || ! metadata_exists( 'post', $contatti, $name ) ) {
 			update_field( 'field_tn_contatti_' . $name, $value, $contatti );
+			$filled++;
 		}
-		WP_CLI::log( '+ campi della pagina Contatti compilati' );
-	} else {
-		WP_CLI::log( '= campi della pagina Contatti già compilati' );
 	}
+	WP_CLI::log( $filled ? "+ pagina Contatti: $filled campi compilati" : '= campi della pagina Contatti già compilati' );
+}
+
+/* -------------------------------------------------------------------------
+ * Modulo contatti (plugin Contact Form 7): creato una volta sola con la
+ * definizione del tema (toninato_contact_form_definition()) e collegato alla
+ * pagina Contatti. Con "update" il modulo esistente viene riscritto.
+ * ---------------------------------------------------------------------- */
+
+if ( class_exists( 'WPCF7_ContactForm' ) && function_exists( 'toninato_contact_form_definition' ) ) {
+	$existing = get_page_by_path( TONINATO_FORM_SLUG, OBJECT, 'wpcf7_contact_form' );
+	if ( $existing && ! $update ) {
+		$form_id = (int) $existing->ID;
+		WP_CLI::log( "= modulo contatti già presente (#$form_id)" );
+	} else {
+		$sender = WPCF7_ContactForm::get_template()->prop( 'mail' )['sender']; // mittente predefinito di CF7 per questo dominio
+		$def    = toninato_contact_form_definition( $sender );
+		$form   = $existing ? WPCF7_ContactForm::get_instance( $existing->ID ) : WPCF7_ContactForm::get_template();
+		$form->set_title( $def['title'] );
+		$form->set_properties( array(
+			'form'     => $def['form'],
+			'mail'     => $def['mail'],
+			'mail_2'   => array_merge( (array) $form->prop( 'mail_2' ), array( 'active' => false ) ),
+			'messages' => array_merge( (array) $form->prop( 'messages' ), $def['messages'] ),
+		) );
+		$form_id = (int) $form->save();
+		wp_update_post( array( 'ID' => $form_id, 'post_name' => TONINATO_FORM_SLUG, 'post_author' => $author->ID ) );
+		WP_CLI::log( ( $existing ? '~ modulo contatti aggiornato' : '+ modulo contatti creato' ) . " (#$form_id)" );
+	}
+	if ( function_exists( 'update_field' ) && ( $update || ! get_post_meta( $ids['contatti'], 'form', true ) ) ) {
+		update_field( 'field_tn_contatti_form', $form_id, $ids['contatti'] );
+	}
+} else {
+	WP_CLI::log( '(plugin Contact Form 7 non attivo: modulo contatti saltato)' );
 }
 
 /* -------------------------------------------------------------------------

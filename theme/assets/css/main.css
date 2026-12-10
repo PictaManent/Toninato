@@ -709,6 +709,74 @@ figure { margin: 0; }
 .contact-card__more { margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--c-accent); }
 .contact-text { margin-top: clamp(40px, 6vw, 64px); margin-bottom: 0; }
 
+/* Contatti: modulo e mappa ----------------------------------------------- */
+.contact-more { background: var(--c-lightest); }
+.contact-more__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 48px); align-items: start; }
+.contact-more__grid--single { grid-template-columns: minmax(0, 1fr); }
+
+.contact-form { padding: clamp(28px, 4vw, 48px); background: var(--c-white); border-top: 3px solid var(--c-accent); box-shadow: var(--shadow-sm); }
+.contact-form__title,
+.contact-map__title { margin: 0 0 12px; font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); letter-spacing: 1px; text-transform: uppercase; }
+.contact-form__text { margin: 0 0 28px; color: var(--c-muted); }
+
+/* Campi di Contact Form 7 */
+.cf .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.cf .cf-field { margin: 0 0 18px; }
+.cf label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c-navy); }
+.cf .wpcf7-form-control-wrap { display: block; }
+.cf input[type="text"],
+.cf input[type="email"],
+.cf textarea {
+	width: 100%;
+	padding: 13px 14px;
+	border: 1px solid var(--c-line);
+	border-radius: var(--radius);
+	background: var(--c-white);
+	font: inherit;
+	color: var(--c-text);
+	transition: border-color .2s, box-shadow .2s;
+}
+.cf textarea { min-height: 150px; resize: vertical; }
+.cf input:focus,
+.cf textarea:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(19, 103, 138, 0.15); }
+.cf .cf-check { margin: 0 0 12px; font-size: 15px; color: var(--c-muted); }
+.cf .cf-check label { display: inline; margin: 0; font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: inherit; }
+.cf .cf-check .wpcf7-list-item { margin: 0; }
+.cf .cf-check label,
+.cf .wpcf7-acceptance .wpcf7-list-item label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.cf .cf-check input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--c-accent); }
+.cf .cf-check a { color: var(--c-accent); text-decoration: underline; }
+.cf .cf-required { margin: 18px 0 0; font-size: 13px; color: var(--c-muted); }
+.cf .cf-submit { margin: 22px 0 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cf .wpcf7-spinner { margin: 0; }
+.cf input.wpcf7-not-valid,
+.cf textarea.wpcf7-not-valid { border-color: #b3261e; }
+.cf .wpcf7-not-valid-tip { margin-top: 6px; font-size: 14px; color: #b3261e; }
+.cf .wpcf7-response-output { margin: 20px 0 0 !important; padding: 14px 16px !important; border-width: 1px !important; border-radius: var(--radius); font-size: 15px; }
+
+/* Mappa: riquadro segnaposto finché il visitatore non chiede di mostrarla */
+.contact-map__frame {
+	position: relative;
+	display: grid;
+	place-items: center;
+	min-height: 380px;
+	margin: 0 0 18px;
+	overflow: hidden;
+	background-color: #e9eef1;
+	background-image:
+		linear-gradient(rgba(1, 32, 48, 0.06) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(1, 32, 48, 0.06) 1px, transparent 1px);
+	background-size: 28px 28px;
+	box-shadow: var(--shadow-sm);
+}
+.contact-map__frame.is-loaded { display: block; background: var(--c-light); }
+.contact-map__frame iframe { display: block; width: 100%; height: 420px; border: 0; }
+.contact-map__placeholder { max-width: 360px; padding: 30px 24px; text-align: center; }
+.contact-map__pin { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 16px; border-radius: 50%; background: var(--c-navy); color: var(--c-white); }
+.contact-map__pin .icon { width: 28px; height: 28px; }
+.contact-map__address { margin: 0 0 20px; font-size: 18px; color: var(--c-navy); }
+.contact-map__note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: var(--c-muted); }
+
 /* Animazione di comparsa (attivata da main.js) --------------------------- */
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .js .reveal.is-visible { opacity: 1; transform: none; }
@@ -769,6 +837,7 @@ figure { margin: 0; }
 }
 
 @media (max-width: 980px) {
+	.contact-more__grid { grid-template-columns: minmax(0, 1fr); }
 	.hero::before { clip-path: polygon(0 0, 85% 0, 65% 100%, 0 100%); }
 
 	.intro__card { grid-template-columns: 1fr; }
@@ -781,6 +850,8 @@ figure { margin: 0; }
 }
 
 @media (max-width: 640px) {
+	.cf .cf-row { grid-template-columns: 1fr; }
+	.contact-map__frame { min-height: 320px; }
 	.area { grid-template-columns: 1fr; }
 	.area__side { flex-direction: row; padding: 22px 28px; }
 	.area__icon .icon { width: 44px; height: 44px; }

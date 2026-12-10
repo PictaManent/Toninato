@@ -144,6 +144,12 @@ Le pagine esistono davvero in WordPress (Pagine → Tutte le pagine), ognuna con
   colonna di destra dell'editor. Se è vuoto si usa quello predefinito (es. "Servizi" nelle pagine dei servizi).
 - **Contatti**: i testi delle schede sono nel riquadro **"Contenuti della pagina Contatti"**; indirizzo,
   telefoni ed email in "Dati dell'attività". Più numeri dello stesso tipo diventano un elenco nella stessa scheda.
+- **Modulo contatti** (pagina Contatti): plugin **Contact Form 7**. Campi, messaggi e destinatario si modificano in
+  Contatto → Moduli di contatto → "Modulo contatti"; le email arrivano all'indirizzo di "Dati dell'attività".
+  Il consenso privacy avrà il link all'informativa quando la pagina Privacy Policy sarà pubblicata
+  (Impostazioni → Privacy): dopo, rigenerare il modulo con `seed-content.php update` o aggiungere il link a mano.
+- **Mappa**: nella pagina Contatti si carica solo quando il visitatore preme "Mostra la mappa" (niente cookie di
+  Google prima). L'indirizzo è quello di "Dati dell'attività".
 - **Menu**: Aspetto → Menu. "Menu principale" è collegato all'header, "Menu footer" ai Link utili.
 - **Favicon**: Aspetto → Personalizza → Identità del sito → **Icona del sito** (immagine quadrata, almeno
   512×512). Se viene rimossa, il sito usa le icone del tema in `theme/assets/favicon/`.

@@ -182,6 +182,14 @@ function toninato_contatti_defaults() {
 		'mobile_action'  => 'Chiama',
 		'email_label'    => 'Email',
 		'email_action'   => 'Scrivi',
+		// Modulo contatti.
+		'form_overline'  => 'Modulo contatti',
+		'form_title'     => 'Scrivi allo studio',
+		'form_text'      => 'Descrivi brevemente la tua situazione: l\'avvocato ti ricontatterà per fissare un appuntamento.',
+		// Mappa (caricata solo al clic del visitatore).
+		'map_title'      => 'Come raggiungerci',
+		'map_button'     => 'Mostra la mappa',
+		'map_note'       => 'La mappa è fornita da Google: mostrandola, il browser si collega a Google, che può usare cookie.',
 	);
 }
 
