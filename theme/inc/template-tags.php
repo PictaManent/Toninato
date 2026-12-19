@@ -175,3 +175,19 @@ function toninato_contact_items() {
 		esc_html( antispambot( $info['email'] ) )
 	);
 }
+
+/**
+ * Indirizzo della Cookie Policy: quella impostata in Complianz, altrimenti la pagina "cookie-policy".
+ *
+ * @return string Vuoto se la pagina non c'è o non è pubblicata.
+ */
+function toninato_cookie_policy_url() {
+	if ( function_exists( 'cmplz_get_document_url' ) ) {
+		$url = (string) cmplz_get_document_url( 'cookie-statement' );
+		if ( '' !== $url && '#' !== $url ) {
+			return $url;
+		}
+	}
+	$page = get_page_by_path( 'cookie-policy' );
+	return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
+}

@@ -59,6 +59,9 @@ $info = toninato_info();
 				<?php if ( get_privacy_policy_url() ) : ?>
 					<a href="<?php echo esc_url( get_privacy_policy_url() ); ?>">Privacy Policy</a> &middot;
 				<?php endif; ?>
+				<?php if ( toninato_cookie_policy_url() ) : ?>
+					<a href="<?php echo esc_url( toninato_cookie_policy_url() ); ?>">Cookie Policy</a> &middot;
+				<?php endif; ?>
 				Design by R.M.Web
 			</p>
 		</div>

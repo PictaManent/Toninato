@@ -653,6 +653,8 @@ figure { margin: 0; }
 .entry-content ol { margin: 0 0 1.4em; padding-left: 0; list-style: none; }
 .entry-content li { position: relative; margin-bottom: .55em; padding-left: 26px; }
 .entry-content ul li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 8px; height: 1px; background: var(--c-accent); box-shadow: 0 0 0 .5px var(--c-accent); }
+/* Cookie Policy: Complianz rimette il pallino, che si sommerebbe al trattino del tema */
+.entry-content #cmplz-document ul { margin: 0 0 1.4em; list-style: none; }
 .entry-content ol { counter-reset: n; }
 .entry-content ol li::before { counter-increment: n; content: counter(n) "."; position: absolute; left: 0; color: var(--c-accent); font-weight: 700; }
 .entry-content blockquote { margin: 1.6em 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--c-accent); font-family: var(--f-display); font-size: 21px; color: var(--c-navy); }

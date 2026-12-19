@@ -389,7 +389,7 @@ wp_set_current_user( get_user_by( 'login', 'rmweb' )->ID );
 
 - Cliente: Avv. Stefania Toninato, studio legale a Moncalieri (TO). Rifacimento del vecchio sito Joomla.
 - **Online dal 19/12/2026** su `https://www.avvocatostefaniatoninato.it/` (PHP 8.4).
-- Tema v1.0.0. Pagine: Home, Lo Studio, Garanzia di professionalità, Servizi (+7 aree), Diritto civile,
+- Tema v1.0.1. Pagine: Home, Lo Studio, Garanzia di professionalità, Servizi (+7 aree), Diritto civile,
   Diritto penale, Contatti. Stage: `https://www.demosocialone.it/toninato4/`.
 - Campi SCF: tutti i contenuti del sito sono modificabili dal pannello (4 gruppi, vedi sezione 4), con
   predefiniti nel codice e campi compilati dal seed.
