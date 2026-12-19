@@ -33,6 +33,7 @@ docker compose run --rm wpcli wp <comando>
 ```bash
 python deploy.py --dry-run   # prova
 python deploy.py             # pubblica il tema su https://www.demosocialone.it/toninato4/
+python deploy.py produzione  # pubblica il tema sul sito online
 ```
 
 ## Stop

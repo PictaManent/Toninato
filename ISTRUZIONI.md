@@ -96,7 +96,7 @@ Toninato/
 │       ├── fonts/         ← Bacasime Antique e Tajawal (ospitati in locale, niente Google)
 │       └── images/        ← foto dello studio e dei servizi
 ├── tools/seed-content.php ← crea pagine, immagini e menu (vedi sotto)
-├── deploy.py              ← pubblica il tema sullo stage
+├── deploy.py              ← pubblica il tema sullo stage o in produzione
 ├── docker-compose.yml     ← configurazione dei container
 ├── .env.example           ← modello delle variabili (porte, credenziali)
 ├── .env                   ← variabili reali (NON va su git)
@@ -270,6 +270,18 @@ python deploy.py             # pubblica (chiede conferma)
 python deploy.py -y          # pubblica senza chiedere conferma
 python deploy.py --full      # ricarica tutti i file, non solo quelli cambiati
 ```
+
+**In produzione** (sito online), stesse opzioni con la destinazione davanti:
+
+```bash
+python deploy.py produzione --dry-run   # prova, non tocca niente
+python deploy.py produzione             # chiede di scrivere "produzione" per confermare
+python deploy.py produzione -y          # pubblica online senza chiedere conferma
+```
+
+- Senza destinazione si pubblica **sempre sullo stage**: provare prima lì.
+- In produzione si ferma se il tema ha modifiche non committate (`--non-committate` per pubblicarle lo stesso).
+- Alla fine controlla che la home risponda. Pubblica solo il tema: campi, testi e immagini del database no.
 
 Su Windows c'è anche la scorciatoia `.\deploy` (accetta le stesse opzioni).
 

@@ -20,7 +20,7 @@ siti dell'agenzia**: struttura, strumenti e regole qui sotto valgono anche per i
 | `theme/` | Il tema WordPress classico, scritto a mano. È l'unica parte che va online (via `deploy.py`). |
 | `theme/acf-json/` | Gruppi di campi di Secure Custom Fields in JSON (Local JSON), scritti da SCF. |
 | `tools/seed-content.php` | Crea pagine, immagini, menu e compila i campi SCF (WP-CLI `eval-file`). |
-| `deploy.py`, `deploy.cmd` | Pubblicazione del tema sullo stage via FTP, con controlli di sicurezza. |
+| `deploy.py`, `deploy.cmd` | Pubblicazione del tema sullo stage o in produzione via FTP, con controlli di sicurezza. |
 | `docker-compose.yml`, `.env.example` | Ambiente locale: WordPress + MariaDB + phpMyAdmin + WP-CLI. |
 | `ISTRUZIONI.md` | Manuale per chi lavora sul progetto. |
 
@@ -208,7 +208,7 @@ scrive il JSON in `acf-json/`. Per la pagina opzioni serve `acf_add_options_page
 | Plugin | Perché | Note |
 |--------|--------|------|
 | Secure Custom Fields | campi modificabili dal pannello | gruppi in `theme/acf-json/` |
-| Contact Form 7 | modulo contatti nella pagina Contatti | il modulo `modulo-contatti` lo crea il seed da `toninato_contact_form_definition()` (`inc/forms.php`); destinatario `[_studio_email]` = email di "Dati dell'attività"; senza plugin la sezione del modulo sparisce. Niente copia al mittente finché non c'è un captcha (Turnstile/reCAPTCHA): senza, il modulo potrebbe mandare email a indirizzi altrui |
+| Contact Form 7 | modulo contatti nella pagina Contatti | **richiede PHP 8.3+**: con una versione più vecchia blocca tutto il sito, quindi controllare il PHP del dominio prima di andare online; il modulo `modulo-contatti` lo crea il seed da `toninato_contact_form_definition()` (`inc/forms.php`); destinatario `[_studio_email]` = email di "Dati dell'attività"; senza plugin la sezione del modulo sparisce. Niente copia al mittente finché non c'è un captcha (Turnstile/reCAPTCHA): senza, il modulo potrebbe mandare email a indirizzi altrui |
 | Widgets for Google Reviews (Trustindex) | recensioni Google in home | la scheda Google si collega a mano dal pannello; senza collegamento la sezione non compare ai visitatori (`template-parts/reviews.php` controlla che lo shortcode produca qualcosa) |
 
 Il tema non dipende dai plugin per funzionare: senza, mostra i contenuti predefiniti.
@@ -238,7 +238,12 @@ Il tema non dipende dai plugin per funzionare: senza, mostra i contenuti predefi
 ```bash
 python deploy.py --dry-run   # mostra cosa caricherebbe/eliminerebbe, non scrive niente
 python deploy.py             # pubblica (chiede conferma);  -y senza conferma;  --full ricarica tutto
+python deploy.py produzione  # sito online, stesse opzioni
 ```
+
+- **Produzione** (`"live": True` in `TARGETS`): va sempre indicata, senza destinazione si pubblica sullo stage.
+  Si ferma se il tema ha modifiche non committate (`--non-committate` per forzare), senza `-y` chiede di scrivere
+  "produzione". Dopo ogni deploy controlla che la home risponda. Serve sempre il permesso esplicito.
 
 - Carica **solo** `theme/` nella cartella del tema e rifiuta percorsi fuori dal "recinto"
   (`allowed_base` in `TARGETS`).
@@ -261,13 +266,16 @@ pagine, installare plugin, sincronizzare campi, eliminare utenti si usa uno **sc
    l'utente `rmweb` e usa le API di WordPress;
 3. si richiama con `curl` e **si cancella subito dopo**, verificando che l'indirizzo risponda 404.
 
-> ⚠️ **Dal 18/11/2026 il firewall di Aruba (`X-Aruba-WAF`) risponde 403 a ogni file `.php` che non è
-> di WordPress**, anche se non esiste: lo script nella cartella della demo non parte più. Variante che
-> funziona: lo stesso codice come **plugin temporaneo** in `wp-content/mu-plugins/tn-run-<hex>.php`
-> (creare la cartella se manca e toglierla alla fine), agganciato a `wp_loaded`, che non fa niente senza
-> il token e si richiama su un URL di WordPress: `/?tn_run=<token>`. Dopo l'uso: cancellare file e
-> cartella, verificare che il vecchio token non faccia più niente. Lo script qui sotto resta valido come
-> corpo dell'operazione (senza `require wp-load.php`, già caricato).
+> ⚠️ **403 sui `.php` dal 18/11 al 19/12/2026**: non era il firewall di Aruba ma un `.htaccess` malevolo
+> nella cartella principale `/www.demosocialone.it/`, rimosso il 19/12/2026 insieme a un WordPress abusivo.
+> Se il 403 ricompare, controllare **subito** quella cartella: ci devono essere solo `index.html`, i
+> `.user.ini*` e le cartelle delle demo. Accedere al pannello solo dopo il cambio delle password.
+>
+> Variante usata al posto dello script diretto: lo stesso codice come **plugin temporaneo** in
+> `wp-content/mu-plugins/tn-run-<hex>.php` (creare la cartella se manca e toglierla alla fine), agganciato a
+> `wp_loaded`, che non fa niente senza il token e si richiama su un URL di WordPress: `/?tn_run=<token>`.
+> Dopo l'uso cancellare file e cartella e verificare che il vecchio token non faccia più niente. Lo script
+> qui sotto resta valido come corpo dell'operazione (senza `require wp-load.php`, già caricato).
 >
 > ```php
 > <?php
@@ -327,6 +335,8 @@ wp_set_current_user( get_user_by( 'login', 'rmweb' )->ID );
   L'utente `admin` dell'installazione si **elimina** passando tutto a `rmweb`
   (`wp user delete admin --reassign=<id>`). Email del sito (`admin_email`): `sviluppo@socialone.it`.
 - **Autore del tema**: `Author: R.M.Web` in `style.css`.
+- **Prefisso delle tabelle**: sempre `<nome demo>_wp_` (qui `toninato4_wp_`), sullo stage e anche in
+  produzione: passando online non si cambia, così si riconosce a quale demo appartengono le tabelle.
 - **Versioni** `X.Y.Z` in `style.css`: Y per nuove funzionalità, Z per correzioni e modifiche solo
   grafiche/CSS.
 - **Commit**: Conventional Commits in inglese, una riga. Nessuna firma o attribuzione di strumenti AI.
@@ -378,7 +388,8 @@ wp_set_current_user( get_user_by( 'login', 'rmweb' )->ID );
 ## 10. Stato di questo progetto (Toninato)
 
 - Cliente: Avv. Stefania Toninato, studio legale a Moncalieri (TO). Rifacimento del vecchio sito Joomla.
-- Tema v0.6.0. Pagine: Home, Lo Studio, Garanzia di professionalità, Servizi (+7 aree), Diritto civile,
+- **Online dal 19/12/2026** su `https://www.avvocatostefaniatoninato.it/` (PHP 8.4).
+- Tema v1.0.0. Pagine: Home, Lo Studio, Garanzia di professionalità, Servizi (+7 aree), Diritto civile,
   Diritto penale, Contatti. Stage: `https://www.demosocialone.it/toninato4/`.
 - Campi SCF: tutti i contenuti del sito sono modificabili dal pannello (4 gruppi, vedi sezione 4), con
   predefiniti nel codice e campi compilati dal seed.

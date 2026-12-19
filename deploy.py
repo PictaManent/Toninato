@@ -6,6 +6,13 @@ Deploy del tema Toninato via FTP.
     python deploy.py --dry-run       # mostra cosa cambierebbe, senza toccare niente
     python deploy.py --full          # ricarica tutti i file, non solo quelli cambiati
 
+    python deploy.py produzione --dry-run   # le stesse opzioni valgono per il sito online
+    python deploy.py produzione             # chiede di scrivere "produzione" per confermare
+    python deploy.py produzione -y          # pubblica online senza chiedere conferma
+
+Senza destinazione pubblica sempre sullo stage. In produzione si ferma se il tema ha modifiche
+non committate (--non-committate per pubblicarle lo stesso).
+
 Carica SOLO la cartella theme/ dentro la cartella del tema sul server e non
 tocca nient'altro. Carica solo i file modificati: l'elenco di quelli già
 pubblicati sta nel file .deploy-manifest.json nella cartella remota del tema.
@@ -25,6 +32,9 @@ import os
 import posixpath
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -41,6 +51,14 @@ TARGETS = {
         "remote_path": "/www.demosocialone.it/toninato4/wp-content/themes/toninato",
         "allowed_base": "/www.demosocialone.it/toninato4/wp-content/themes/",
         "ftp_site": "Demosocialone.it",
+    },
+    "produzione": {
+        "label": "PRODUZIONE - sito online (avvocatostefaniatoninato.it)",
+        "url": "https://www.avvocatostefaniatoninato.it/",
+        "remote_path": "/www.avvocatostefaniatoninato.it/wp-content/themes/toninato",
+        "allowed_base": "/www.avvocatostefaniatoninato.it/wp-content/themes/",
+        "ftp_site": "Demosocialone.it",  # stesso accesso FTP dello stage
+        "live": True,
     },
 }
 
@@ -142,6 +160,25 @@ def git_dirty():
         return out
     except (OSError, subprocess.CalledProcessError):
         return ""
+
+
+def check_site(url):
+    """Dopo il deploy: True se la home risponde 200 senza errori di WordPress."""
+    req = urllib.request.Request(f"{url}?nc={int(time.time())}", headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as res:
+            body = res.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        print(f"\n✖ ATTENZIONE: {url} risponde {e.code}. Controllare subito il sito.")
+        return False
+    except OSError as e:
+        print(f"\n✖ ATTENZIONE: {url} non risponde ({e}). Controllare subito il sito.")
+        return False
+    if "Fatal error" in body or "errore critico" in body:
+        print(f"\n✖ ATTENZIONE: {url} mostra un errore di WordPress. Controllare subito il sito.")
+        return False
+    print("✔ La home risponde correttamente.")
+    return True
 
 
 # --------------------------------------------------------------------------- #
@@ -256,6 +293,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="mostra le modifiche senza caricare niente")
     ap.add_argument("--full", action="store_true", help="ricarica tutti i file")
     ap.add_argument("-y", "--yes", action="store_true", help="non chiedere conferma")
+    ap.add_argument("--non-committate", action="store_true", help="in produzione, pubblica anche modifiche non committate")
     args = ap.parse_args()
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -275,6 +313,8 @@ def main():
     if dirty:
         print("\n⚠ Ci sono modifiche al tema non ancora committate:")
         print("  " + dirty.replace("\n", "\n  "))
+        if target.get("live") and not args.dry_run and not args.non_committate:
+            die("In produzione si pubblica solo ciò che è committato. Fai il commit, oppure aggiungi --non-committate.")
 
     files = local_files()
     remote = Remote(credentials(args.target, target, env), remote_path, target["allowed_base"], args.dry_run)
@@ -308,7 +348,7 @@ def main():
                 print("  Se non servono vanno cancellati a mano: WordPress potrebbe usarli al posto dei template del tema.")
 
         if not changed and not removed:
-            print("\n✔ Niente da pubblicare: lo stage è già aggiornato.")
+            print(f"\n✔ Niente da pubblicare: {args.target} è già aggiornato.")
             return
 
         if args.dry_run:
@@ -316,8 +356,11 @@ def main():
             return
 
         if not args.yes:
-            ans = input("\nProcedo con il deploy? [s/N] ").strip().lower()
-            if ans not in ("s", "si", "sì", "y", "yes"):
+            if target.get("live"):
+                ok = input('\nStai per modificare il SITO ONLINE. Scrivi "produzione" per continuare: ').strip().lower() == "produzione"
+            else:
+                ok = input("\nProcedo con il deploy? [s/N] ").strip().lower() in ("s", "si", "sì", "y", "yes")
+            if not ok:
                 print("Annullato.")
                 return
 
@@ -330,6 +373,8 @@ def main():
 
         remote.write_manifest(files)
         print(f"\n✔ Deploy completato: {target['url']}")
+        if not check_site(target["url"]):
+            sys.exit(1)
     finally:
         remote.close()
 
